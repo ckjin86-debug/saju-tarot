@@ -1011,3 +1011,12 @@ body {
 .period-box h5 { font-size: 0.82rem; margin: 0 0 8px; }
 .period-box ul { margin: 0; padding-left: 16px; }
 .period-box li { font-size: 0.8rem; line-height: 1.55; margin-bottom: 8px; }
+
+/* 직설 카드: 카드 높이가 내용에 맞게 */
+.blunt-two-col { align-items: start; }
+.blunt-grade-bar i { min-width: 6%; }
+@media (max-width: 480px) {
+  .blunt-grades { grid-template-columns: repeat(2, 1fr); }
+  .blunt-truth { padding: 11px 12px; }
+  .blunt-fact-line { font-size: 0.87rem; }
+}
