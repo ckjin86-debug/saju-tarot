@@ -53,7 +53,7 @@
       ? "게다가 원국에 " + inter.yukchungs.join(", ") + "이 걸려 있어서, 한 곳에 오래 고여 있으면 오히려 스트레스가 터지고 환경 변화를 줄 때 운이 확 뚫리는 구조여."
       : "원국 지지에 큰 충돌이 없어 한 번 자리를 잡으면 묵직하게 내공을 쌓아 올리는 안정형 구조여.";
     const blunt = (saju.master_pro && saju.master_pro.blunt) || null;
-    const bluntLine = blunt ? "할미가 팩트만 말한다. " + blunt.headline + " " + (blunt.truths[0] ? blunt.truths[0].fact : "") : "";
+    const bluntLine = blunt ? "할미가 팩트만 말한다. " + (blunt.headline || "").replace("솔직히 말한다. ", "") + " " + (blunt.truths[0] ? blunt.truths[0].fact : "") : "";
 
     if (theme === "guija") {
       const score = gw.gwishin_score;
@@ -66,7 +66,7 @@
           hanja: "鬼", title: "니 사주에 낀 기운과 현대적 멘탈 패턴",
           lines: [
             "어이구 " + name + "아, 할미가 니 팔자 여덟 글자를 딱 펼쳐놓고 보니 숨길 게 하나도 없구먼.",
-            "니는 **" + dm.ilju_kr + "(" + dm.ilju_hj + ") 일주**, 한마디로 「" + dm.ilju_title + "」 형국에 격국은 **" + gk.name + "**을 타고났어. " + dm.ilju_core,
+            "니는 **" + dm.ilju_kr + "(" + dm.ilju_hj + ") 일주**, 한마디로 「" + dm.ilju_title + "」 형국에 격국은 **" + gk.name + "** 구조를 타고났어. " + dm.ilju_core,
             "원국에 " + signalStr + ", 회의실이나 모임에 들어가면 말 안 해도 '아, 저 사람 지금 기분 안 좋네 / 저 제안은 껍데기네' 하고 3초 만에 공기를 읽어버리지 않나?",
             "현대적으로 풀면 귀신이 붙은 게 아니라 **뇌의 위험 감지 레이더가 일반인보다 훨씬 예민한 상태**여. " + chungNote,
             bluntLine,
@@ -78,7 +78,7 @@
           hanja: "欲", title: "지금 잡아야 할 진짜 기회 vs 버려야 할 허상",
           lines: [
             "니 사주는 **" + el.strength_label + "** (부족 오행: " + missingTxt + " / 강한 오행: " + excessTxt + ") 구조여. " + el.strength_desc,
-            "지금 " + daeunTxt + "을 지나고 있어서, 예전 방식 그대로 버티기보다 판을 한 단계 업그레이드하고 싶은 욕구가 슬슬 올라오고 있을 거다.",
+            "지금은 " + daeunTxt + "을 지나고 있어서, 예전 방식 그대로 버티기보다 판을 한 단계 업그레이드하고 싶은 욕구가 슬슬 올라오고 있을 거다.",
             "제일 조심해야 할 허상은 **" + gsName + "** 기운이 과열될 때야 — 감정적으로 조급해져서 '남들 다 하니까 나도 빨리 해야지' 하고 뛰어드는 순간 꼭 발목 잡힌다.",
             "반대로 니 운을 확 열어젖히는 진짜 열쇠는 **" + ysName + "**과 **" + hsName + "**이야. " + ysAdv.summary + " " + el.johu_note,
           ],
@@ -109,7 +109,7 @@
           hanja: "運", title: "할미의 현대식 개운 처방전 (오늘부터 바로 실행)",
           lines: [
             "1) **멘탈·촉 승화법**: " + gw.remedy,
-            "2) **생활 개운 루틴**: " + ysAdv.lifestyle + " — 미신처럼 보이지만 니 사주에 부족한 " + ysName + " 에너지를 몸과 환경에 채우는 가장 현실적인 방법여.",
+            "2) **생활 개운 루틴**: " + ysAdv.lifestyle + " — 미신처럼 보이지만 니 사주에 부족한 " + ysName + " 에너지를 몸과 환경에 채우는 가장 현실적인 방법이여.",
             "3) **시기 리스크 체크**: " + gw.samjae_2026,
             "4) **결정 룰**: 앞으로 중요한 돈·사람 결정을 할 땐 밤에 결정하지 말고, 다음 날 아침 맑은 정신에 메모를 다시 보고 최종 사인해라. 그것만 지켜도 손해의 80%가 사라진다!",
           ],
@@ -308,8 +308,8 @@
       if (sEl === ysEl) { score += 14; reasons.push("용신(" + ELEMENTS[ysEl].name + ") 천간 직격"); }
       if (bEl === ysEl) { score += 18; reasons.push("용신(" + ELEMENTS[ysEl].name + ") 지지 강력 발동"); }
       else if (sEl === hsEl || bEl === hsEl) { score += 8; reasons.push("희신(" + ELEMENTS[hsEl].name + ") 뒷받침"); }
-      if (sEl === gsEl) score -= 10;
-      if (bEl === gsEl) score -= 12;
+      if (sEl === gsEl) { score -= 10; reasons.push("기신(" + ELEMENTS[gsEl].name + ") 천간 자극"); }
+      if (bEl === gsEl) { score -= 12; reasons.push("기신(" + ELEMENTS[gsEl].name + ") 지지 자극"); }
       if (catTgs.indexOf(sTg) >= 0 || catTgs.indexOf(bTg) >= 0) {
         const hit = catTgs.indexOf(bTg) >= 0 ? bTg : sTg;
         score += 10;
@@ -371,7 +371,7 @@
       const top1 = radar.best_months[0], top2 = radar.best_months[1], avoid1 = radar.avoid_months[0], gd = radar.golden_daeun;
       const signal = sajuScore >= 73 ? "GO" : sajuScore >= 58 ? "WAIT" : "STOP";
       const catNoun = { money: "돈과 큰 수익", career: "이직·승진·사업 성과", love: "인연·연락·관계 진전", contract: "부동산·계약·문서운", ghost: "운의 반전과 액운 해소", general: "가장 큰 기회" }[cat];
-      const verdict = "사주 원국 기준, " + catNoun + "이 제일 세게 터지는 피크는 **" + top1.ym + "(" + top1.score + "점)**과 **" + top2.ym + "(" + top2.score + "점)**입니다.";
+      const verdict = "사주 원국 기준, 제일 세게 터지는 달은 **" + top1.ym + "(" + top1.score + "점)**과 **" + top2.ym + "(" + top2.score + "점)** — " + catNoun + " 기준입니다.";
       const lines = [
         "내 사주(**" + dm.ilju_kr + "일주 · " + el.strength_label + " · 용신 " + ysName + "**)의 향후 36개월 월운을 쫙 돌려보니, 가장 폭발력이 큰 달은 정확히 **" + top1.ym + " (" + top1.ganji + ", " + top1.score + "점)**이야. (" + top1.reason + ")",
         "그 다음으로 치고 올라오는 찬스는 **" + top2.ym + " (" + top2.ganji + ", " + top2.score + "점)** — " + top2.reason + ". 이 두 달 전후로 승부수(투자·계약·이직·제안)를 몰아치는 게 사주상 승률이 압도적으로 높아.",
@@ -397,7 +397,7 @@
         : "타로 단기 에너지(" + tScore + "점): **" + c3.name_kr + "(" + c3.orientation_kr + ")** — 단기 역풍이 강하니 일단 멈추세요.";
     const tarotLines = [
       "1번 카드 [" + c1.position_name + "] **" + c1.name_kr + "(" + c1.orientation_kr + ")**: 지금 현실 상황은 '" + c1.keywords + "' 상태야. " + c1.meaning,
-      "2번 카드 [" + c2.position_name + "] **" + c2.name_kr + "(" + c2.orientation_kr + ")**: 네가 놓치기 쉬운 숨은 변수는 '" + c2.keywords + "'야. " + c2.meaning,
+      "2번 카드 [" + c2.position_name + "] **" + c2.name_kr + "(" + c2.orientation_kr + ")**: 네가 놓치기 쉬운 숨은 변수는 '" + c2.keywords + "'라는 결이야. " + c2.meaning,
       "3번 카드 [" + c3.position_name + "] **" + c3.name_kr + "(" + c3.orientation_kr + ")**: 이대로 갔을 때 단기(1~3개월) 결론은 '" + c3.keywords + "' 쪽으로 꽂혀. " + c3.meaning,
       "타로 지배 원소는 **" + domMeta.kr + "(" + domMeta.meaning + ")**이고, " + tarot.destiny_weight,
     ];

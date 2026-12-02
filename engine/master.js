@@ -542,7 +542,9 @@
         ],
         conclusion: moneyStarsGood && moneyStarsBad
           ? "세 유파가 공통으로 말하는 건 '버는 능력은 있는데 새는 구멍이 정해져 있다'는 것이다. 돈이 없는 게 아니라, 들어온 돈이 머무는 시간이 짧다."
-          : "버는 힘과 지키는 힘이 따로 논다. 지키는 쪽을 시스템으로 강제하지 않으면 결국 남는 게 없다.",
+          : moneyStarsGood
+            ? "자미두수는 돈그릇이 좋다고 하고 자평은 지키는 힘이 약하다고 본다. 결론은 '벌 줄은 아는데, 네 손에 남기는 못 한다'는 것 — 수익률보다 잔고 유지가 과제다."
+            : "버는 힘과 지키는 힘이 따로 논다. 지키는 쪽을 시스템으로 강제하지 않으면 결국 남는 게 없다.",
         action: "월급·수익이 들어오면 24시간 안에 30%를 분리하고, '사람'에게 나가는 돈은 무조건 하루 미루고 결정해라.",
       };
     })();
@@ -591,7 +593,7 @@
     (function () {
       const coreLike = { day_stem: saju.pillars[1].stem_idx, day_branch: saju.pillars[1].branch_idx };
       const t = SJ.todayKST();
-      for (let step = 1; step <= 24; step++) {
+      for (let step = 1; step <= 36; step++) {
         const tm = ((t.m - 1 + step) % 12) + 1;
         const ty = t.y + Math.floor((t.m - 1 + step) / 12);
         const sajuYearM = tm === 1 ? ty - 1 : ty;
@@ -613,13 +615,17 @@
       schools: [
         { name: "대운", say: daeunNote },
         { name: "세운", say: "2026년 " + saju.period_luck.year_2026.score + "점 / 2027년 " + saju.period_luck.year_2027.score + "점" },
-        { name: "월운", say: "향후 2년 최고 " + bestMonths[0].ym + "(" + bestMonths[0].score + "점) / 최악 " + worstMonths[0].ym + "(" + worstMonths[0].score + "점)" },
+        { name: "월운", say: "향후 3년 최고 " + bestMonths[0].ym + "(" + bestMonths[0].score + "점) / 최악 " + worstMonths[0].ym + "(" + worstMonths[0].score + "점)" },
       ],
-      conclusion: "지금은 '크게 벌리는 시기'가 아니라 '새는 구멍을 막고 다음 판을 준비하는 시기'다. " + bestMonths[0].ym + " 전후로 승부수를 몰아라.",
+      conclusion: curIsGishin
+        ? "지금 대운이 기신(" + ELEMENTS[gs].name + ") 구간이다. 이 10년은 크게 벌리는 시기가 아니라, 새는 구멍을 막고 다음 판을 준비하는 시기다. " + bestMonths[0].ym + " 전후로만 승부수를 몰아라."
+        : curIsYong
+          ? "지금 대운이 용신(" + ELEMENTS[ys].name + ") 구간이다. 인생에서 몇 번 없는 '판이 열린 10년'이니 미루면 다음 기회는 10년 뒤다. " + bestMonths[0].ym + "에 가장 크게 걸어라."
+          : "지금은 중립 대운 — 극적인 변화보다 실력을 쌓는 시기다. 그 위에 " + bestMonths[0].ym + "을 승부 달로 잡아라.",
       action: worstMonths[0].ym + "에는 큰 계약·투자·감정적 결단을 전부 다음 달로 미뤄라. 미루는 게 곧 돈 벌기다.",
     });
 
-    const reliability = Math.min(96, 58 + cross.filter((c) => c.verdict.indexOf("일치") >= 0).length * 8);
+    const reliability = Math.min(92, 50 + cross.reduce((sum, c) => sum + (c.verdict === "일치" || c.verdict === "강하게 일치" ? 7 : 3), 0));
 
     if (truths.length < 3) {
       const dt = saju.dominant_ten_god;
