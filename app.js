@@ -804,8 +804,8 @@ function renderBluntReport(b) {
   const worst = (p.worst || []).map((m) => `<li><strong style="color:#fca5a5;">${m.ym}</strong> <span class="small muted">${m.kr} · ${m.score}점</span><br/><span class="small">${m.note}</span></li>`).join("");
   $("#bluntPeriods").innerHTML =
     `<div class="blunt-two-col" style="gap:14px;">
-      <div class="period-box good"><h5>🟢 노려야 할 달 (향후 2년)</h5><ul>${best}</ul></div>
-      <div class="period-box bad"><h5>🔴 피해야 할 달 (향후 2년)</h5><ul>${worst}</ul></div>
+      <div class="period-box good"><h5>🟢 노려야 할 달 (향후 3년)</h5><ul>${best}</ul></div>
+      <div class="period-box bad"><h5>🔴 피해야 할 달 (향후 3년)</h5><ul>${worst}</ul></div>
     </div>`;
 }
 

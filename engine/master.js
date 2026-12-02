@@ -582,7 +582,11 @@
       verdict: pct[weakest] < 10 ? "일치" : "부분 일치",
       schools: [
         { name: "자평명리", say: ELEMENTS[weakest].name + " " + pct[weakest] + "% (최약) — " + weakMap[weakest] },
-        { name: "자미두수", say: "질액궁 " + healthStars + " — 이 영역의 별이 약하면 그 부위가 먼저 신호를 보낸다" },
+        { name: "자미두수", say: "질액궁 " + healthStars + " — " + (function(){
+          const map = { "태양": "눈·혈압·두면부", "태음": "신장·수면·여성질환", "천량": "위장·만성질환", "칠살": "수술·외상·염증", "파군": "간·손상·소화", "탐랑": "간·대사·중독", "거문": "신경·구설 스트레스", "무곡": "호흡기·금속 알레르기", "천동": "수분·부종·대사", "자미": "심혈관·과로", "천기": "신경·간", "염정": "피부·염증", "천부": "비만·축적", "천상": "피부·알레르기" };
+          for (const k in map) { if (healthStars.indexOf(k) >= 0) return k + "은 " + map[k] + " 쪽 급소"; }
+          return "이 영역의 별이 가리키는 부위가 먼저 신호를 보낸다";
+        })() },
         { name: "궁통보감", say: saju.master_pro && saju.master_pro.johu ? saju.master_pro.johu.climate : analyzeJohu(saju).climate },
       ],
       conclusion: "세 유파가 모두 '한 곳'을 가리킨다. 병은 갑자기 오는 게 아니라, 네가 매일 반복하는 습관이 그 부위로 몰리는 것이다.",

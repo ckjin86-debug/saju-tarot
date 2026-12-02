@@ -21,7 +21,7 @@
     const cycles = (saju.daeun && saju.daeun.cycles) || [];
     const cur = cycles.find((c) => c.is_current);
     if (!cur) return "현재 인생의 전환 대운을 지나는 구간";
-    return "현재 대운인 **" + cur.kr + "(" + cur.hj + ") 대운 (" + cur.start_age + "~" + cur.end_age + "세 · " + cur.stem_ten_god + "/" + cur.branch_ten_god + " 흐름)**";
+    return "대운인 **" + cur.kr + "(" + cur.hj + ") 대운 (" + cur.start_age + "~" + cur.end_age + "세 · " + cur.stem_ten_god + "/" + cur.branch_ten_god + " 흐름)**";
   }
 
   function followups(category, saju) {
