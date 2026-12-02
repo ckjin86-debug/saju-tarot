@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080912" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>신묘(神妙) · 토속 귀신사주 &amp; 78장 타로 신당</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- PIN 잠금 오버레이 -->
+  <div id="pinOverlay" class="pin-overlay hidden">
+    <div class="pin-card">
+      <div class="pin-crest">☯️</div>
+      <h2>신묘(神妙) 프라이빗 신당</h2>
+      <p class="muted">나만 볼 수 있는 토속 귀신사주 · 78장 타로 연구소입니다.<br />설정된 PIN 비밀번호를 입력해 주세요.</p>
+      <input type="password" id="pinInput" class="pin-input" placeholder="PIN 입력" autocomplete="off" />
+      <button id="pinSubmitBtn" class="btn-primary full">잠금 해제</button>
+      <div id="pinError" class="pin-error"></div>
+    </div>
+  </div>
+
+  <!-- 상단 네비게이션 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">印</span>
+      <div>
+        <h1>신묘<span class="gold">神妙</span></h1>
+        <p class="subtitle">토속 귀신사주 · 신당 직답 Q&amp;A · 78장 타로</p>
+      </div>
+    </div>
+    <nav class="tabs" id="mainTabs">
+      <button class="tab-btn active" data-tab="oracle">🕯️ 신당 직답 Q&amp;A</button>
+      <button class="tab-btn" data-tab="saju">👻 토속·귀신사주</button>
+      <button class="tab-btn" data-tab="tarot">🃏 78장 타로</button>
+      <button class="tab-btn" data-tab="compat">💞 사주 궁합</button>
+      <button class="tab-btn" data-tab="archive">📜 아카이브</button>
+      <button class="tab-btn" id="openAiModalBtn" style="border-color:rgba(192,132,252,0.5);color:#e9d5ff;">✨ AI 도사 설정</button>
+    </nav>
+  </header>
+
+  <!-- Gemini AI 마스터 설정 모달 -->
+  <div id="aiModal" class="pin-overlay hidden">
+    <div class="pin-card" style="max-width:440px;text-align:left;">
+      <div class="shinsal-head">
+        <h3>✨ 진짜 사람 같은 AI 마스터 모드</h3>
+        <button type="button" id="closeAiModalBtn" class="btn-ghost" style="padding:4px 10px;">✕</button>
+      </div>
+      <p class="small muted" style="margin:10px 0 12px;">
+        무료 <strong>Google Gemini API 키</strong>를 한 번만 넣어두면, 정형화된 문구 대신 <strong>진짜 사람 도사/할매가 일상 예시를 들어가며 길고 자세하게 꼬리물기 실시간 상담</strong>을 해줍니다. (키는 내 브라우저에만 안전하게 저장됩니다)
+      </p>
+      <div id="aiStatusBanner" class="remedy-box" style="margin-bottom:12px;"></div>
+      <label class="small muted">Gemini API Key (AIza...)</label>
+      <input type="password" id="geminiKeyInput" class="pin-input" style="letter-spacing:0.05em;text-align:left;font-size:0.9rem;margin:6px 0 12px;" placeholder="AIzaSy... (무료 발급: aistudio.google.com)" />
+      <div class="actions-row">
+        <button type="button" id="saveGeminiKeyBtn" class="btn-primary" style="flex:1;">💾 키 저장 및 활성화</button>
+        <button type="button" id="clearGeminiKeyBtn" class="btn-secondary">해제</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- ==================== TAB 1: 신당 직답 Q&A ==================== -->
+    <section id="tab-oracle" class="tab-panel active">
+      <div class="panel-card tosok-hero">
+        <div class="panel-head">
+          <div>
+            <span class="pill gold-pill">🕯️ 물어보면 바로 답하는 사주×타로 신당</span>
+            <h2 class="serif-title" style="margin-top:8px;">무엇이 그렇게 답답하노? 솔직하게 물어봐라.</h2>
+            <p class="muted">상황을 고르고 질문을 적으면, 내 사주와 78장 타로를 겹쳐 <strong>🟢 해야 할지 / 🟡 기다릴지 / 🔴 멈출지</strong> 단칼에 답해줍니다.</p>
+          </div>
+          <div id="oracleSajuBadge" class="saju-link-pill">
+            사주 미연동 · <a href="#" id="quickLinkSaju" class="gold">내 생년월일 먼저 넣기 ›</a>
+          </div>
+        </div>
+
+        <!-- 1) 누구한테 물어볼까 (페르소나 선택) -->
+        <div class="persona-grid" id="personaPicker">
+          <button type="button" class="persona-btn active" data-persona="guija">
+            <span class="p-emoji">🕯️</span>
+            <strong>청송 귀자 할매</strong>
+            <small>귀신사주 · 직설 경상도 점사</small>
+          </button>
+          <button type="button" class="persona-btn" data-persona="donbok">
+            <span class="p-emoji">💰</span>
+            <strong>속리산 금복스님</strong>
+            <small>돈복사주 · 뼈 때리는 현실 멘토</small>
+          </button>
+          <button type="button" class="persona-btn" data-persona="baksu">
+            <span class="p-emoji">🔮</span>
+            <strong>단천 박수무당 박연</strong>
+            <small>연분사주 · 인연과 속마음 풀이</small>
+          </button>
+        </div>
+
+        <!-- 2) 상황별 카테고리 선택 -->
+        <div class="cat-chips" id="oracleCategoryChips">
+          <button type="button" class="cat-chip active" data-cat="auto">🎯 자동 판별</button>
+          <button type="button" class="cat-chip" data-cat="money">💰 재물·주식·사업</button>
+          <button type="button" class="cat-chip" data-cat="career">💼 직장·이직·승진</button>
+          <button type="button" class="cat-chip" data-cat="love">💕 연애·속마음·재회</button>
+          <button type="button" class="cat-chip" data-cat="contract">🏠 이사·계약·문서</button>
+          <button type="button" class="cat-chip" data-cat="ghost">👻 액운·귀신살·건강</button>
+        </div>
+
+        <!-- 3) 원클릭 인기 질문 추천 -->
+        <div id="popularQuestionChips" class="prompt-chips"></div>
+
+        <!-- 4) 질문 입력 + 대화 스레드 -->
+        <div class="ask-bar">
+          <input type="text" id="oracleQuestionInput" placeholder="예: 내가 언제 돈을 제일 많이 벌어? / 지금 이직할까? / 방금 말한 그 달에 뭘 준비해야 해?" />
+          <button type="button" id="oracleAskBtn" class="btn-primary">🕯️ 신당 직답 받기</button>
+          <button type="button" id="resetChatBtn" class="btn-secondary hidden" title="대화 초기화">🔄 새 대화</button>
+        </div>
+
+        <!-- 꼬리물기 실시간 대화 히스토리 -->
+        <div id="oracleChatLog" class="chat-thread hidden"></div>
+      </div>
+
+      <!-- 신당 직답 결과 영역 (① 사주만 / ② 타로만 / ③ 사주+타로 통합) -->
+      <div id="oracleResultArea" class="hidden">
+        <div id="oracleSignalBanner" class="signal-banner"></div>
+
+        <!-- ✨ AI 마스터 실시간 심층 풀이 (Gemini 연결 시 최상단 표시) -->
+        <div id="oracleAiNarrativeCard" class="panel-card ghost-card hidden">
+          <span class="pill ghost-pill">✨ 실시간 AI 마스터 1:1 심층 풀이 (꼬리물기 대화 연동)</span>
+          <div id="oracleAiNarrativeBody" class="ai-prose" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- 보기 모드 필터 (전체 / 통합 / 사주만 / 타로만) -->
+        <div class="cat-chips" id="oracleViewFilter" style="margin-bottom:14px;">
+          <button type="button" class="cat-chip active" data-view="all">👁️ 3가지 관점 한눈에 다 보기</button>
+          <button type="button" class="cat-chip" data-view="combined">⚡ 사주+타로 통합 결론</button>
+          <button type="button" class="cat-chip" data-view="saju">🔮 사주로만 본 답 (정확한 연·월)</button>
+          <button type="button" class="cat-chip" data-view="tarot">🃏 타로로만 본 답 (단기 흐름)</button>
+        </div>
+
+        <!-- ③ 사주 + 타로 통합 최종 결론 -->
+        <div id="oraclePanelCombined" class="panel-card tosok-story-card">
+          <div class="result-header">
+            <div>
+              <span class="pill ghost-pill" id="oraclePersonaLabel"></span>
+              <span class="pill gold-pill" id="oracleSajuLinkedTag"></span>
+              <h3 class="serif-title" id="oracleResQuestion" style="margin-top:8px;"></h3>
+            </div>
+            <button type="button" id="saveOracleHistoryBtn" class="btn-ghost">📌 이 점사 저장</button>
+          </div>
+
+          <div id="oracleTalkFeed" class="tosok-feed"></div>
+
+          <div class="two-col" style="margin-top:16px;">
+            <div class="sub-box">
+              <h4>✨ 이렇게 움직이면 풀린다 (기회 시나리오)</h4>
+              <p id="oracleBestCase" class="small"></p>
+            </div>
+            <div class="sub-box">
+              <h4>⚠️ 이 함정만은 피해라 (주의 시나리오)</h4>
+              <p id="oracleTrapCase" class="small"></p>
+            </div>
+          </div>
+          <div class="sub-box" style="margin-top:12px;">
+            <h4>🎯 오늘~이번 주 구체적 실행 3단계</h4>
+            <ul id="oracleActionSteps" class="bullet-list small"></ul>
+          </div>
+          <div class="remedy-box" id="oracleLuckyTip" style="margin-top:14px;"></div>
+
+          <!-- 사주핑 스타일 꼬리물기 후속 질문 칩 -->
+          <div style="margin-top:16px;">
+            <div class="small muted" style="margin-bottom:8px;">💬 이어서 바로 물어보기 (꼬리물기 심층 질문)</div>
+            <div id="oracleFollowups" class="prompt-chips"></div>
+          </div>
+        </div>
+
+        <!-- ① 사주로만 본 답 (정확한 YYYY년 MM월 타이밍 레이더) -->
+        <div id="oraclePanelSaju" class="panel-card">
+          <div class="result-header">
+            <div>
+              <span class="pill gold-pill">🔮 ① 사주로만 본 답 (향후 36개월 · 대운 정밀 스캔)</span>
+              <h3 class="serif-title" id="oracleSajuVerdict" style="margin-top:8px;"></h3>
+            </div>
+            <div class="score-ring-box" id="oracleSajuScoreBox">
+              <div class="score-ring gold-ring"><span id="oracleSajuScore">-</span><small>점</small></div>
+              <span class="small muted">사주 흐름</span>
+            </div>
+          </div>
+
+          <div id="oracleExactTimingBox" class="two-col" style="margin-bottom:14px;"></div>
+          <div id="oracleGoldenDaeunBox" class="remedy-box hidden" style="margin-bottom:14px;"></div>
+          <div id="oracleSajuLines" class="tosok-feed"></div>
+        </div>
+
+        <!-- ② 타로로만 본 답 (단기 무의식 + 3장 카드) -->
+        <div id="oraclePanelTarot" class="panel-card">
+          <div class="result-header">
+            <div>
+              <span class="pill ghost-pill">🃏 ② 타로로만 본 답 (지금 이 순간 · 1~3개월 단기 흐름)</span>
+              <h3 class="serif-title" id="oracleTarotVerdict" style="margin-top:8px;"></h3>
+            </div>
+            <div class="score-ring-box">
+              <div class="score-ring ghost-ring"><span id="oracleTarotScore">-</span><small>점</small></div>
+              <span class="small muted">타로 흐름</span>
+            </div>
+          </div>
+          <div id="oracleMiniCards" class="three-col" style="margin-bottom:14px;"></div>
+          <div id="oracleTarotLines" class="tosok-feed"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 토속·귀신사주 (4대 테마) ==================== -->
+    <section id="tab-saju" class="tab-panel">
+      <div class="panel-card">
+        <div class="panel-head">
+          <div>
+            <span class="pill gold-pill">사주 명리 · 전통 토속사주 전문</span>
+            <h2 class="serif-title" style="margin-top:6px;">내 생년월일 입력 &amp; 4대 토속사주 풀이</h2>
+            <p class="muted">한 번만 입력해 두면 <strong>귀신사주 · 돈복사주 · 연분사주 · 2027 신년예언</strong>과 <strong>신당 직답 Q&amp;A</strong>에 전부 자동 연동됩니다.</p>
+          </div>
+          <div class="saved-profile-bar">
+            <select id="profileSelect" class="select-sm">
+              <option value="">저장된 프로필 불러오기...</option>
+            </select>
+          </div>
+        </div>
+
+        <form id="sajuForm" class="form-grid">
+          <div class="field">
+            <label>이름 / 별칭</label>
+            <input type="text" id="sajuName" value="나" placeholder="예: 홍길동" />
+          </div>
+          <div class="field">
+            <label>성별</label>
+            <select id="sajuGender">
+              <option value="M">남성</option>
+              <option value="F">여성</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>달력</label>
+            <select id="sajuCalType">
+              <option value="solar">양력</option>
+              <option value="lunar">음력(평달)</option>
+              <option value="lunar_leap">음력(윤달)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>생년 (YYYY)</label>
+            <input type="number" id="sajuYear" value="1988" min="1900" max="2099" required />
+          </div>
+          <div class="field">
+            <label>생월 (1~12)</label>
+            <input type="number" id="sajuMonth" value="7" min="1" max="12" required />
+          </div>
+          <div class="field">
+            <label>생일 (1~31)</label>
+            <input type="number" id="sajuDay" value="18" min="1" max="31" required />
+          </div>
+          <div class="field">
+            <label>태어난 시 (0~23)</label>
+            <input type="number" id="sajuHour" value="12" min="0" max="23" />
+          </div>
+          <div class="field">
+            <label>태어난 분 (0~59)</label>
+            <input type="number" id="sajuMinute" value="0" min="0" max="59" />
+          </div>
+          <div class="field check-group">
+            <label class="checkbox-label"><input type="checkbox" id="sajuTimeUnknown" /> 태어난 시간 모름</label>
+            <label class="checkbox-label"><input type="checkbox" id="sajuSeoulOffset" checked /> 서울 진태양시(-30분)</label>
+            <label class="checkbox-label"><input type="checkbox" id="sajuSaveProfile" /> 이 프로필 저장</label>
+          </div>
+          <div class="field full-row">
+            <!-- 4대 토속사주 테마 선택 카드 -->
+            <div class="tosok-portal-grid" id="tosokThemePicker">
+              <button type="button" class="tosok-theme-card active" data-theme="guija">
+                <div class="theme-hanja">鬼</div>
+                <div>
+                  <strong>귀신사주 · 청송 귀자 할매</strong>
+                  <p>니 사주에 낀 액운·촉·인연·돈그릇 직설 풀이</p>
+                </div>
+              </button>
+              <button type="button" class="tosok-theme-card" data-theme="donbok">
+                <div class="theme-hanja">財</div>
+                <div>
+                  <strong>돈복사주 · 속리산 금복스님</strong>
+                  <p>돈복 동물·직장vs사업·주식/코인·돈 새는 구멍</p>
+                </div>
+              </button>
+              <button type="button" class="tosok-theme-card" data-theme="yeonbun">
+                <div class="theme-hanja">緣</div>
+                <div>
+                  <strong>연분사주 · 단천 박수무당 박연</strong>
+                  <p>타고난 연애 패턴·1순위 찰떡 인연·피할 독 인연</p>
+                </div>
+              </button>
+              <button type="button" class="tosok-theme-card" data-theme="newyear_2027">
+                <div class="theme-hanja">豫</div>
+                <div>
+                  <strong>2027 정미년 신년예언 · 귀자 할매</strong>
+                  <p>去 2026 vs 來 2027 · 황금달 TOP 3 &amp; 조심할 달</p>
+                </div>
+              </button>
+            </div>
+          </div>
+          <div class="field full-row actions-row">
+            <button type="submit" class="btn-primary">🕯️ 선택한 토속사주 풀이 보기</button>
+            <button type="button" id="saveProfileNowBtn" class="btn-secondary">💾 이 생년월일 영구 저장 (계속 쓰기)</button>
+            <button type="button" id="saveSajuHistoryBtn" class="btn-secondary hidden">📌 결과 아카이브 저장</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 토속사주 직관 결과 영역 -->
+      <div id="sajuResultArea" class="hidden">
+        <!-- 🔥 직설 팩트체크 (신규): 좋게 말해주는 곳 아님 -->
+        <div id="bluntCard" class="panel-card blunt-card hidden">
+          <div class="blunt-head">
+            <span class="pill blunt-pill">🔥 직설 팩트체크 · 다중 유파 교차 검증</span>
+            <h2 class="serif-title" id="bluntHeadline"></h2>
+            <p class="blunt-summary" id="bluntSummary"></p>
+            <div class="blunt-facts" id="bluntFacts"></div>
+          </div>
+          <div class="blunt-grades" id="bluntGrades"></div>
+          <div class="blunt-truths" id="bluntTruths"></div>
+          <h4 class="blunt-h4">🧩 유파 교차 적중 — 자평명리 × 자미두수 × 토속 × 세운</h4>
+          <div class="blunt-cross" id="bluntCross"></div>
+          <div class="blunt-two-col">
+            <div class="blunt-stop" id="bluntStop"></div>
+            <div class="blunt-keep" id="bluntKeep"></div>
+          </div>
+          <h4 class="blunt-h4">⏳ 지금 피해야 할 시기 / 노려야 할 시기</h4>
+          <div class="blunt-periods" id="bluntPeriods"></div>
+        </div>
+        <!-- ✨ AI 마스터 심층 풀이 (Gemini 연결 시) -->
+        <div id="tosokAiNarrativeCard" class="panel-card ghost-card hidden">
+          <span class="pill ghost-pill">✨ AI 마스터 1:1 상세 풀이 (쉬운 일상 예시 포함)</span>
+          <div id="tosokAiNarrativeBody" class="ai-prose" style="margin-top:12px;"></div>
+        </div>
+        <!-- 1. 초직관 1줄 결론 + 토속 점사 피드 -->
+        <div class="panel-card tosok-story-card">
+          <div class="result-header">
+            <div>
+              <span class="pill gold-pill" id="tosokPersonaTag"></span>
+              <span class="pill ghost-pill" id="tosokIljuPill"></span>
+              <h2 class="serif-title" id="tosokHeadline" style="margin-top:10px;"></h2>
+            </div>
+            <div class="score-ring-box">
+              <div class="score-ring ghost-ring"><span id="ghostScoreNum">0</span><small>점</small></div>
+              <span class="small muted">영적 감응도</span>
+            </div>
+          </div>
+
+          <div id="tosokSections" class="tosok-sections"></div>
+          <div id="monthly2027Grid" class="monthly-grid hidden"></div>
+
+          <div class="actions-row" style="margin-top:18px;">
+            <div class="ask-bar" style="width:100%;">
+              <input type="text" id="sajuInlineFollowup" placeholder="이 사주 풀이에서 더 궁금한 점을 바로 물어보세요 (예: 그럼 2027년 3월에 뭘 준비해야 해?)" />
+              <button type="button" id="askWithThisSajuBtn" class="btn-primary">🕯️ 바로 질문하기 ›</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.5 🔥 마스터 소름 적중 리포트 (지장간 반전 심리 · 십신 콤보 · 개고/변곡점 · 오늘의 실전 브리핑) -->
+        <div id="masterProCard" class="panel-card ghost-card hidden">
+          <span class="pill ghost-pill">🔥 MASTER PRO · 시중 사주앱 최강 적중 포인트 총집합</span>
+          <h2 class="serif-title" style="margin-top:8px;">지장간 반전 심리 · 핵심 십신 콤보 · 인생 변곡점 &amp; 오늘의 실전 브리핑</h2>
+
+          <!-- 오늘의 실전 데일리 브리핑 -->
+          <div id="dailyBriefingBox" class="sub-box" style="margin-top:14px;border-color:rgba(229,193,88,0.38);"></div>
+
+          <!-- 지장간 겉·속 반전 심리 투시 + 일지 12운성 -->
+          <div id="hiddenPsycheBox" class="two-col" style="margin-top:14px;"></div>
+
+          <!-- 맹파명리 + 궁통보감 조후 + 물상론 3대 고적중 레퍼런스 -->
+          <h4 style="margin-top:18px;color:var(--gold);">⚔️ 맹파명리 돈줄 구조 · 🌡️ 궁통보감 조후 기후 · 🎨 물상론 자연 풍경</h4>
+          <div id="advancedSajuBox" class="three-col" style="margin-top:10px;"></div>
+
+          <!-- ⭐ 자미두수(紫微斗數) 12궁·14주성·사화 교차 분석 -->
+          <h4 style="margin-top:18px;color:var(--gold);">⭐ 자미두수(紫微斗數) 4대 핵심궁 · 생년 사화(화록·화기) 교차 검증</h4>
+          <div id="ziweiBox" style="margin-top:10px;"></div>
+
+          <!-- 십신 핵심 콤보 진단 -->
+          <h4 style="margin-top:18px;color:var(--gold);">⚡ 내 원국에서 감지된 핵심 십신 콤보 (팩트폭격)</h4>
+          <div id="tenGodCombosGrid" class="two-col" style="margin-top:10px;"></div>
+
+          <!-- 재고 개고년 & 인생 3대 대운 변곡점 -->
+          <h4 style="margin-top:18px;color:var(--gold);">🏔️ 재고(돈 창고) 개고년 &amp; 인생 대운 변곡점 (정확한 연도·나이)</h4>
+          <div id="lifeInflectionsBox" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- 2. 전문가용 정통 만세력 · 신살 · 오행 · 대운표 (깔끔한 접이식 아코디언) -->
+        <details class="panel-card accordion-card">
+          <summary class="accordion-summary">
+            <span>📜 정통 만세력 4기둥 · 신살 · 오행 · 용신 · 10년 대운표 자세히 펼치기</span>
+            <span class="gold small" id="resStrengthYongshin"></span>
+          </summary>
+
+          <div class="accordion-body">
+            <p class="muted small" id="resBirthDates" style="margin-bottom:12px;"></p>
+            <div class="pillars-grid" id="pillarsGrid"></div>
+
+            <div class="two-col" style="margin-top:18px;">
+              <div class="sub-box">
+                <h4>☯️ 지장간 반영 오행 분포</h4>
+                <div id="elementBars" class="element-bars"></div>
+                <p class="muted small" id="elementExtraNote" style="margin-top:10px;"></p>
+              </div>
+              <div class="sub-box">
+                <h4>🧭 억부용신 &amp; 개운 처방</h4>
+                <div id="yongshinDetail"></div>
+              </div>
+            </div>
+
+            <h4 style="margin-top:18px;color:var(--gold);">✨ 원국 내 발동된 주요 신살(神殺) &amp; 길신</h4>
+            <div id="shinsalGrid" class="shinsal-grid"></div>
+            <div class="meta-strip" id="gongmangSamjae"></div>
+
+            <h4 style="margin-top:18px;color:var(--gold);">🌊 인생 10년 대운(大運) 흐름표 <span id="daeunMeta" class="muted small"></span></h4>
+            <div id="daeunTimeline" class="daeun-timeline"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 78장 타로 ==================== -->
+    <section id="tab-tarot" class="tab-panel">
+      <div class="panel-card">
+        <span class="pill gold-pill">🃏 78장 라이더-웨이트 심층 타로</span>
+        <h2 class="serif-title" style="margin-top:6px;">상황에 맞는 타로를 고르고 카드를 뽑아보세요</h2>
+        <p class="muted">아래 상황 버튼을 누르면 가장 잘 맞는 스프레드와 분야가 자동으로 세팅됩니다.</p>
+
+        <!-- 상황별 타로 원클릭 프리셋 -->
+        <div class="cat-chips" id="tarotPresetChips" style="margin-top:12px;">
+          <button type="button" class="cat-chip active" data-preset="today">☀️ 오늘의 직관 (1장)</button>
+          <button type="button" class="cat-chip" data-preset="money">💰 재물·주식·투자 (3장)</button>
+          <button type="button" class="cat-chip" data-preset="career">💼 직장·이직 해결책 (3장)</button>
+          <button type="button" class="cat-chip" data-preset="love">💕 상대방 속마음 (5장)</button>
+          <button type="button" class="cat-chip" data-preset="choice">⚖️ 양자택일 A vs B (5장)</button>
+          <button type="button" class="cat-chip" data-preset="master">🌌 호스슈 심층 (7장)</button>
+        </div>
+
+        <div class="form-grid" style="margin-top:14px;">
+          <div class="field span-2">
+            <label>고민 / 질문</label>
+            <input type="text" id="tarotQuestion" placeholder="예: 지금 들어가는 프로젝트/투자가 잘 될까? / 그 사람 속마음은?" />
+          </div>
+          <div class="field">
+            <label>질문 분야</label>
+            <select id="tarotCategory">
+              <option value="general">종합 · 인생 · 흐름</option>
+              <option value="love">연애 · 속마음 · 인간관계</option>
+              <option value="money">재물 · 투자 · 직업 · 이직</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label>스프레드(배열법)</label>
+            <select id="tarotSpread"></select>
+          </div>
+          <div class="field check-group">
+            <label class="checkbox-label"><input type="checkbox" id="tarotAllowRev" checked /> 정/역방향 모두 사용</label>
+            <label class="checkbox-label"><input type="checkbox" id="tarotAutoSave" /> 결과 자동 저장</label>
+          </div>
+        </div>
+
+        <div id="twoChoiceInputs" class="two-col hidden" style="margin-top:10px;">
+          <div class="field">
+            <label>선택지 A</label>
+            <input type="text" id="choiceAInput" value="선택 A" placeholder="예: 이직하기 / 매수하기" />
+          </div>
+          <div class="field">
+            <label>선택지 B</label>
+            <input type="text" id="choiceBInput" value="선택 B" placeholder="예: 현 직장 유지 / 관망하기" />
+          </div>
+        </div>
+
+        <div id="spreadDescBox" class="remedy-box" style="margin-top:12px;"></div>
+
+        <div class="actions-row" style="margin-top:14px;">
+          <button type="button" id="startPickBtn" class="btn-primary">✋ 직관으로 카드 직접 뽑기</button>
+          <button type="button" id="quickDrawBtn" class="btn-secondary">⚡ 바로 자동 뽑기</button>
+        </div>
+
+        <div id="pickBoardWrap" class="pick-board-wrap hidden">
+          <div class="pick-status-bar">
+            <span id="pickStatusText">마음을 집중하고 카드를 선택하세요...</span>
+            <button type="button" id="reshuffleBtn" class="btn-ghost">🔀 다시 셔플</button>
+          </div>
+          <div id="cardFanGrid" class="card-fan-grid"></div>
+        </div>
+      </div>
+
+      <!-- 타로 결과 영역 -->
+      <div id="tarotResultArea" class="hidden">
+        <!-- 초직관 1줄 결론 신호등 배너 -->
+        <div id="tarotSignalBanner" class="signal-banner"></div>
+
+        <div class="panel-card">
+          <div class="result-header">
+            <div>
+              <span class="pill gold-pill" id="tarotSpreadBadge"></span>
+              <h2 class="serif-title" id="tarotResQuestion" style="margin-top:6px;"></h2>
+            </div>
+            <div class="score-ring-box">
+              <div class="score-ring gold-ring"><span id="tarotPosScore">0</span><small>점</small></div>
+              <span class="small muted">에너지 긍정 지수</span>
+            </div>
+          </div>
+
+          <div id="tarotSpecialVerdict" class="hidden"></div>
+          <div id="tarotCardsGrid" class="tarot-cards-grid"></div>
+
+          <!-- 프로 타로 3대 비기: 섀도우 카드 · 퀸테센스 · 르노먼드 시기 예측 -->
+          <div id="tarotProTriad" class="three-col" style="margin-top:16px;"></div>
+
+          <div class="story-box" id="tarotMasterStory" style="margin-top:18px;"></div>
+
+          <details class="accordion-card" style="margin-top:14px;padding:12px 16px;">
+            <summary class="accordion-summary"><span>🔥 4대 원소 분포 · 카드 간 시너지 · 수비학 자세히 보기</span></summary>
+            <div class="two-col" style="margin-top:14px;">
+              <div class="sub-box">
+                <h4>4대 원소 분포 &amp; 운명 무게감</h4>
+                <div id="tarotElementBars" class="element-bars"></div>
+                <p class="small muted" id="tarotDestinyWeight" style="margin-top:10px;"></p>
+              </div>
+              <div class="sub-box">
+                <h4>카드 간 시너지 &amp; 수비학 패턴</h4>
+                <div id="tarotSynergies"></div>
+                <div id="tarotNumerology" style="margin-top:10px;"></div>
+              </div>
+            </div>
+          </details>
+
+          <div class="actions-row" style="margin-top:16px;">
+            <button type="button" id="saveTarotHistoryBtn" class="btn-secondary">📌 이 타로 리딩 아카이브 저장</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 사주 궁합 ==================== -->
+    <section id="tab-compat" class="tab-panel">
+      <div class="panel-card">
+        <span class="pill gold-pill">💞 전통 명리 × 현대 관계 심리 심층 궁합</span>
+        <h2 class="serif-title" style="margin-top:6px;">2인 사주 정밀 궁합 (소통 · 속궁합 · 재물/동업 · 싸움&amp;화해 매뉴얼)</h2>
+        <p class="muted">단순 점수가 아니라 실제 연애·결혼·동업에서 부딪히는 소통 코드, 돈 관리, 싸울 때 패턴과 10초 화해법까지 현대적으로 풀어줍니다.</p>
+
+        <div class="cat-chips" id="compatRelTypeChips" style="margin-top:12px;">
+          <button type="button" class="cat-chip active" data-rel="love">💕 연인 · 썸 궁합</button>
+          <button type="button" class="cat-chip" data-rel="marriage">💍 부부 · 결혼 궁합</button>
+          <button type="button" class="cat-chip" data-rel="business">🤝 사업 · 동업 파트너</button>
+        </div>
+
+        <div class="two-col" style="margin-top:12px;">
+          <div class="sub-box">
+            <div class="shinsal-head" style="margin-bottom:10px;">
+              <h4>👤 첫 번째 사람 (A)</h4>
+              <select id="compAProfileSelect" class="select-sm" style="padding:5px 8px;font-size:0.78rem;">
+                <option value="">저장 프로필 불러오기...</option>
+              </select>
+            </div>
+            <div class="form-grid" style="grid-template-columns:repeat(2,1fr);gap:10px;">
+              <div class="field"><label>이름 / 별칭</label><input type="text" id="compAName" value="나" placeholder="이름" /></div>
+              <div class="field"><label>성별</label><select id="compAGender"><option value="M">남성</option><option value="F">여성</option></select></div>
+              <div class="field"><label>양력 / 음력</label><select id="compACalType"><option value="solar">양력</option><option value="lunar">음력(평달)</option><option value="lunar_leap">음력(윤달)</option></select></div>
+              <div class="field"><label>생년 (YYYY)</label><input type="number" id="compAYear" value="1988" min="1900" max="2099" /></div>
+              <div class="field"><label>생월 (1~12)</label><input type="number" id="compAMonth" value="7" min="1" max="12" /></div>
+              <div class="field"><label>생일 (1~31)</label><input type="number" id="compADay" value="18" min="1" max="31" /></div>
+              <div class="field"><label>태어난 시 (0~23)</label><input type="number" id="compAHour" value="12" min="0" max="23" /></div>
+              <div class="field"><label>태어난 분 (0~59)</label><input type="number" id="compAMinute" value="0" min="0" max="59" /></div>
+              <div class="field span-2"><label class="checkbox-label"><input type="checkbox" id="compATimeUnknown" /> A 태어난 시간 모름 (6글자로 보기)</label></div>
+            </div>
+          </div>
+          <div class="sub-box">
+            <div class="shinsal-head" style="margin-bottom:10px;">
+              <h4>👤 두 번째 사람 (B)</h4>
+              <select id="compBProfileSelect" class="select-sm" style="padding:5px 8px;font-size:0.78rem;">
+                <option value="">저장 프로필 불러오기...</option>
+              </select>
+            </div>
+            <div class="form-grid" style="grid-template-columns:repeat(2,1fr);gap:10px;">
+              <div class="field"><label>이름 / 별칭</label><input type="text" id="compBName" value="상대방" placeholder="이름" /></div>
+              <div class="field"><label>성별</label><select id="compBGender"><option value="F">여성</option><option value="M">남성</option></select></div>
+              <div class="field"><label>양력 / 음력</label><select id="compBCalType"><option value="solar">양력</option><option value="lunar">음력(평달)</option><option value="lunar_leap">음력(윤달)</option></select></div>
+              <div class="field"><label>생년 (YYYY)</label><input type="number" id="compBYear" value="1990" min="1900" max="2099" /></div>
+              <div class="field"><label>생월 (1~12)</label><input type="number" id="compBMonth" value="5" min="1" max="12" /></div>
+              <div class="field"><label>생일 (1~31)</label><input type="number" id="compBDay" value="15" min="1" max="31" /></div>
+              <div class="field"><label>태어난 시 (0~23)</label><input type="number" id="compBHour" value="14" min="0" max="23" /></div>
+              <div class="field"><label>태어난 분 (0~59)</label><input type="number" id="compBMinute" value="0" min="0" max="59" /></div>
+              <div class="field span-2"><label class="checkbox-label"><input type="checkbox" id="compBTimeUnknown" /> B 태어난 시간 모름 (6글자로 보기)</label></div>
+            </div>
+          </div>
+        </div>
+        <div class="actions-row" style="margin-top:14px;">
+          <button type="button" id="runCompatBtn" class="btn-primary">💞 현대식 심층 사주 궁합 보기</button>
+        </div>
+      </div>
+
+      <div id="compatResultArea" class="hidden">
+        <div class="panel-card tosok-story-card">
+          <div class="result-header">
+            <div>
+              <span class="pill gold-pill" id="compatRelBadge"></span>
+              <span class="pill ghost-pill" id="compatArchetypeBadge"></span>
+              <h2 class="serif-title" id="compatGrade" style="margin-top:8px;"></h2>
+              <p class="muted small" id="compatPairLabel" style="margin-top:4px;"></p>
+            </div>
+            <div class="score-ring-box">
+              <div class="score-ring gold-ring"><span id="compatScore">0</span><small>점</small></div>
+              <span class="small muted">종합 궁합</span>
+            </div>
+          </div>
+
+          <!-- 5대 현대 세부 점수바 -->
+          <div class="sub-box" style="margin-top:12px;">
+            <h4>📊 5대 현대 궁합 세부 지표</h4>
+            <div id="compatSubScores" class="element-bars"></div>
+          </div>
+
+          <!-- ✨ AI 마스터 궁합 심층 풀이 (Gemini 연결 시) -->
+          <div id="compatAiNarrativeBox" class="tosok-chapter hidden" style="margin-top:14px;border-color:rgba(192,132,252,0.5);">
+            <h4 style="color:var(--ghost);margin-bottom:8px;">✨ AI 관계 전문가 실시간 상세 풀이 (실제 상황 예시)</h4>
+            <div id="compatAiNarrativeBody" class="ai-prose"></div>
+          </div>
+
+          <!-- 4대 심층 시나리오 카드 -->
+          <div id="compatDeepGrid" class="two-col" style="margin-top:16px;"></div>
+
+          <!-- 강점 vs 조율 포인트 -->
+          <div class="two-col" style="margin-top:16px;">
+            <div class="sub-box">
+              <h4>✨ 강하게 끌리는 핵심 포인트</h4>
+              <ul id="compatHighlights" class="bullet-list small"></ul>
+            </div>
+            <div class="sub-box">
+              <h4>⚠️ 반드시 조율해야 할 포인트</h4>
+              <ul id="compatCautions" class="bullet-list small"></ul>
+            </div>
+          </div>
+
+          <!-- 이 관계가 대박 나기 위한 3대 현실 룰 -->
+          <div class="remedy-box" style="margin-top:16px;">
+            <strong>🏆 이 관계가 대박 나기 위한 현대적 3대 룰</strong>
+            <ul id="compatModernRules" class="bullet-list small" style="margin-top:8px;"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: 아카이브 ==================== -->
+    <section id="tab-archive" class="tab-panel">
+      <div class="two-col">
+        <div class="panel-card">
+          <h3>👤 저장된 사주 프로필</h3>
+          <div id="profilesList" class="archive-list"></div>
+        </div>
+        <div class="panel-card">
+          <h3>📜 신당 점사 · 사주 · 타로 기록</h3>
+          <div id="historyList" class="archive-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 몰입형 신당 로딩 오버레이 -->
+  <div id="loadingOverlay" class="pin-overlay hidden" style="background:rgba(6,7,14,0.84);">
+    <div class="loading-box">
+      <div class="ritual-spinner">☯️</div>
+      <h3 class="serif-title gold" id="loadingTitle" style="margin-top:14px;">사주팔자와 운의 흐름을 짚어보고 있습니다...</h3>
+      <p class="small muted" id="loadingSub" style="margin-top:6px;">만세력·절기·자미두수·78장 타로를 이 기기에서 바로 계산합니다 (서버 대기 없음)</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="./engine/data.js"></script>
+  <script src="./engine/core.js"></script>
+  <script src="./engine/saju.js"></script>
+  <script src="./engine/master.js"></script>
+  <script src="./engine/tarot.js"></script>
+  <script src="./engine/tosok.js"></script>
+  <script src="./engine/ai.js"></script>
+  <script src="./engine/local-api.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
