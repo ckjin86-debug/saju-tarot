@@ -116,6 +116,7 @@
           highlight: "니 팔자는 남 눈치 보며 작게 살 그릇이 아니다. 예리한 촉을 현실 전략으로 바꿔 판을 키워라!",
         },
       ];
+      sections.forEach((sec) => { sec.lines = sec.lines.filter((x) => !!x); });
       return {
         theme: "guija", persona: "청송 귀자 할매", persona_tag: "귀신사주 · 심층 현대 직설점사",
         verdict_signal: luck26.score >= 72 ? "GO" : luck26.score >= 58 ? "WAIT" : "STOP",
@@ -467,7 +468,7 @@
     } else {
       pName = "청송 귀자 할매";
       talk = [
-        bridge + "야 " + (saju ? name + "아" : "") + ", 「" + q + "」 이거 어차피 너 혼자 보는 거니까 할미가 어려운 말 싹 빼고 사람 말로 뼈 때리게 말해줄게.",
+        bridge + "야" + (saju ? " " + name + "아" : "") + ", 「" + q + "」 이거 어차피 너 혼자 보는 거니까 할미가 어려운 말 싹 빼고 사람 말로 뼈 때리게 말해줄게.",
         syncComment,
         "지금 당장 타로 끝자리에 **" + c3.name_kr + "(" + c3.orientation_kr + ")**이 딱 앉았어. 쉽게 풀면 " + c3.meaning,
         "쉽게 예를 들어줄게. " + example,
