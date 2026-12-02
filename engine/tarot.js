@@ -96,7 +96,9 @@
         arcana: c.arcana, suit: c.suit, element: c.element,
         element_kr: TAROT_ELEMENTS[c.element].kr, element_color: TAROT_ELEMENTS[c.element].color,
         symbol: c.symbol, reversed: rev, orientation_kr: rev ? "역방향" : "정방향",
-        keywords: rev ? c.rev_kw : c.up_kw, meaning, advice: c.advice, polarity: Math.round(pol * 100) / 100,
+        keywords: rev ? c.rev_kw : c.up_kw, meaning,
+        advice: rev ? c.rev_kw + " 상태다. 이 흐름을 멈추고 원래 계획을 다시 점검해라." : c.advice,
+        polarity: Math.round(pol * 100) / 100,
       });
     });
 
